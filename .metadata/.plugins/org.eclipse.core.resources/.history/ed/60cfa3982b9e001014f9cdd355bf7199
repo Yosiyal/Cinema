@@ -1,0 +1,57 @@
+package cinema;
+
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        // Buat contoh film & jadwal
+        Movie m1 = new Movie("Avengers: Endgame", "Action", 180);
+        Schedule s1 = new Schedule(m1, "01/10/2025", "19:00", 50000, 5);
+
+        // Input user
+        System.out.print("Masukkan nama Anda: ");
+        String name = sc.nextLine();
+        System.out.print("Masukkan email Anda: ");
+        String email = sc.nextLine();
+        User user = new User(name, email);
+
+        // Pilih film
+        System.out.println("\nJadwal Film:");
+        System.out.println("1. " + s1);
+
+        // Pilih kursi
+        System.out.println("\nDaftar Kursi:");
+        for (Seat seat : s1.getSeats()) {
+            System.out.println(seat);
+        }
+        System.out.print("Pilih nomor kursi (misal S1): ");
+        String pilihSeat = sc.nextLine();
+        Seat chosenSeat = null;
+        for (Seat seat : s1.getSeats()) {
+            if (seat.getSeatNumber().equalsIgnoreCase(pilihSeat) && !seat.isBooked()) {
+                chosenSeat = seat;
+                seat.book();
+                break;
+            }
+        }
+
+        if (chosenSeat == null) {
+            System.out.println("Kursi tidak tersedia!");
+            sc.close();
+            return;
+        }
+
+        // Pembayaran
+        System.out.print("Pilih metode pembayaran (Cash/E-Wallet/Card): ");
+        String method = sc.nextLine();
+        Payment payment = new Payment(s1.getPrice(), method);
+
+        // Buat tiket
+        Ticket ticket = new Ticket(user, s1, chosenSeat, payment);
+        System.out.println("\n" + ticket);
+
+        sc.close();
+    }
+}

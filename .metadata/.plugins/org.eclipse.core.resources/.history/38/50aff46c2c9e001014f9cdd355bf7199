@@ -1,0 +1,113 @@
+package cinema;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        List<Movie> movies = new ArrayList<>();
+        List<Schedule> schedules = new ArrayList<>();
+
+        // Admin menambahkan film & jadwal
+        System.out.println("=== ADMIN: Tambahkan Film & Jadwal ===");
+        System.out.print("Masukkan jumlah film: ");
+        int filmCount = Integer.parseInt(sc.nextLine());
+
+        for (int i = 0; i < filmCount; i++) {
+            System.out.println("\nFilm ke-" + (i + 1));
+            System.out.print("Judul film: ");
+            String title = sc.nextLine();
+            System.out.print("Genre: ");
+            String genre = sc.nextLine();
+            System.out.print("Durasi (menit): ");
+            int duration = Integer.parseInt(sc.nextLine());
+            Movie movie = new Movie(title, genre, duration);
+            movies.add(movie);
+
+            System.out.print("Berapa jadwal tayang untuk film ini? ");
+            int jadwalCount = Integer.parseInt(sc.nextLine());
+            for (int j = 0; j < jadwalCount; j++) {
+                System.out.println(" Jadwal " + (j + 1));
+                System.out.print("Tanggal (dd/mm/yyyy): ");
+                String date = sc.nextLine();
+                System.out.print("Waktu (hh:mm): ");
+                String time = sc.nextLine();
+                System.out.print("Harga tiket: ");
+                double price = Double.parseDouble(sc.nextLine());
+                System.out.print("Jumlah kursi tersedia: ");
+                int seatCount = Integer.parseInt(sc.nextLine());
+                schedules.add(new Schedule(movie, date, time, price, seatCount));
+            }
+        }
+
+        // User login
+        System.out.println("\n=== PEMESANAN TIKET ===");
+        System.out.print("Masukkan nama Anda: ");
+        String name = sc.nextLine();
+        System.out.print("Masukkan email Anda: ");
+        String email = sc.nextLine();
+        User user = new User(name, email);
+
+        // Tampilkan daftar jadwal film
+        System.out.println("\nDaftar Jadwal Film Tersedia:");
+        for (Schedule s : schedules) {
+            System.out.println(s);
+        }
+
+        // User pilih jadwal
+        System.out.print("\nPilih ID jadwal: ");
+        int pilihJadwal = Integer.parseInt(sc.nextLine());
+        Schedule selectedSchedule = null;
+        for (Schedule s : schedules) {
+            if (s.getId() == pilihJadwal) {
+                selectedSchedule = s;
+                break;
+            }
+        }
+
+        if (selectedSchedule == null) {
+            System.out.println("Jadwal tidak ditemukan!");
+            sc.close();
+            return;
+        }
+
+        // User pesan lebih dari 1 tiket
+        System.out.print("Berapa tiket yang ingin dipesan? ");
+        int jumlahTiket = Integer.parseInt(sc.nextLine());
+        List<Ticket> tickets = new ArrayList<>();
+
+        for (int t = 0; t < jumlahTiket; t++) {
+            System.out.println("\nDaftar Kursi:");
+            for (Seat seat : selectedSchedule.getSeats()) {
+                System.out.println(seat);
+            }
+            System.out.print("Pilih nomor kursi (misal S1): ");
+            String pilihSeat = sc.nextLine();
+            Seat chosenSeat = null;
+            for (Seat seat : selectedSchedule.getSeats()) {
+                if (seat.getSeatNumber().equalsIgnoreCase(pilihSeat) && !seat.isBooked()) {
+                    chosenSeat = seat;
+                    seat.book();
+                    break;
+                }
+            }
+            if (chosenSeat == null) {
+                System.out.println("Kursi tidak tersedia!");
+                t--; // ulangi input kursi
+                continue;
+            }
+            Payment payment = new Payment(selectedSchedule.getPrice(), "E-Wallet");
+            tickets.add(new Ticket(user, selectedSchedule, chosenSeat, payment));
+        }
+
+        // Cetak tiket
+        System.out.println("\n=== CETAK TIKET ===");
+        for (Ticket ticket : tickets) {
+            System.out.println(ticket);
+        }
+
+        sc.close();
+    }
+}
